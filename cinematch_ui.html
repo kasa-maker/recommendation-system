@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineMatch — Your Movie Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --gold: #f5c518;
+    --gold2: #e8a800;
+    --red: #e50914;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --accent: #7b61ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--gold), var(--red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.35rem 1rem 0.35rem 0.35rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .user-badge:hover { border-color: var(--gold); }
+  .user-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--red));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 600;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 5rem 2.5rem 3rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(229,9,20,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 30%, rgba(123,97,255,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; max-width: 600px; }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(245,197,24,0.1);
+    border: 1px solid rgba(245,197,24,0.25);
+    border-radius: 50px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--gold), #ff6b35);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    margin-top: 1.2rem;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* ── USER SELECTOR ── */
+  .user-selector {
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .user-selector label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .user-input-wrap {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  input[type="number"] {
+    width: 90px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus { border-color: var(--gold); }
+
+  .btn {
+    padding: 0.6rem 1.4rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #0a0a0f;
+  }
+  .btn-gold:hover {
+    background: var(--gold2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(245,197,24,0.3);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover {
+    border-color: var(--muted);
+    background: var(--surface2);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    padding: 0 2.5rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+  }
+
+  .section-badge {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.2rem 0.7rem;
+  }
+
+  .strategy-tag {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    background: rgba(123,97,255,0.15);
+    border: 1px solid rgba(123,97,255,0.3);
+    color: #a78bfa;
+    margin-left: auto;
+  }
+
+  /* ── MOVIE GRID ── */
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .movie-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .movie-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: rgba(245,197,24,0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(245,197,24,0.1);
+  }
+
+  .movie-poster {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background: var(--surface2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .movie-poster-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.6;
+  }
+
+  .movie-poster-icon {
+    font-size: 2.5rem;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+  }
+
+  .movie-genre-pill {
+    position: absolute;
+    bottom: 0.6rem;
+    left: 0.6rem;
+    right: 0.6rem;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .genre-tag {
+    font-size: 0.62rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 50px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .movie-info {
+    padding: 0.85rem;
+  }
+
+  .movie-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .movie-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .movie-score {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .movie-reason {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 50px;
+    font-weight: 500;
+  }
+  .reason-hybrid { background: rgba(123,97,255,0.2); color: #a78bfa; }
+  .reason-content { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .reason-collaborative { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .reason-popular { background: rgba(245,197,24,0.15); color: var(--gold); }
+
+  /* ── RATE MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 380px;
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .modal-overlay.active .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    margin-bottom: 0.4rem;
+  }
+
+  .modal-movie-title {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+
+  .stars {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    justify-content: center;
+  }
+
+  .star {
+    font-size: 2rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+    filter: grayscale(1);
+    opacity: 0.4;
+  }
+  .star:hover, .star.active {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .modal-actions .btn { flex: 1; padding: 0.75rem; }
+
+  /* ── INTERACT SECTION ── */
+  .interact-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+  }
+
+  .interact-bar label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .interact-inputs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--gold); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem 1.4rem;
+    font-size: 0.85rem;
+    z-index: 300;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 300px;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast.success { border-color: rgba(74,222,128,0.4); }
+  .toast.error   { border-color: rgba(229,9,20,0.4); }
+
+  /* ── LOADING ── */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 3rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+  }
+  .empty-state .big-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state p { font-size: 0.9rem; line-height: 1.6; }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .stat-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .stat strong { color: var(--text); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Stagger cards */
+  .movie-card:nth-child(1) { animation-delay: 0.05s; }
+  .movie-card:nth-child(2) { animation-delay: 0.10s; }
+  .movie-card:nth-child(3) { animation-delay: 0.15s; }
+  .movie-card:nth-child(4) { animation-delay: 0.20s; }
+  .movie-card:nth-child(5) { animation-delay: 0.25s; }
+  .movie-card:nth-child(6) { animation-delay: 0.30s; }
+  .movie-card:nth-child(7) { animation-delay: 0.35s; }
+  .movie-card:nth-child(8) { animation-delay: 0.40s; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">CineMatch</div>
+  <div class="nav-right">
+    <div class="user-badge" onclick="document.getElementById('userId').focus()">
+      <div class="user-avatar" id="avatarInitial">U</div>
+      <span id="navUserLabel">User 1</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">✦ AI Powered Recommendations</div>
+    <h1>YOUR NEXT<br><span>FAVORITE FILM</span><br>AWAITS</h1>
+    <p>Personalized picks powered by hybrid ML — content-based & collaborative filtering working together.</p>
+
+    <div class="user-selector">
+      <label>User ID</label>
+      <div class="user-input-wrap">
+        <input type="number" id="userId" value="1" min="1" placeholder="User ID">
+        <button class="btn btn-gold" onclick="loadAll()">Get Picks</button>
+        <button class="btn btn-outline" onclick="loadItems()">Browse All</button>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><span class="stat-dot"></span><strong id="statMovies">—</strong> movies</div>
+      <div class="stat"><span class="stat-dot" style="background:#7b61ff"></span>Hybrid ML active</div>
+      <div class="stat"><span class="stat-dot" style="background:#4ade80"></span>Cold start ready</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- INTERACT BAR -->
+  <div class="interact-bar">
+    <label>⚡ Rate a Movie</label>
+    <div class="interact-inputs">
+      <input type="number" id="interactUserId" placeholder="User ID" value="1" style="width:90px">
+     <select id="itemSelect" onchange="document.getElementById('interactItemId').value=this.value" style="max-width:200px">
+  <option value="">Movie select karo...</option>
+</select>
+<input type="hidden" id="interactItemId">
+      <select id="interactAction">
+        <option value="rating">⭐ Rating</option>
+        <option value="view">👁 View</option>
+        <option value="like">❤️ Like</option>
+      </select>
+      <input type="number" id="interactRating" placeholder="Rating (1-5)" min="0.5" max="5" step="0.5" style="width:130px">
+    </div>
+    <button class="btn btn-gold" onclick="submitInteraction()">Submit</button>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div id="recsSection">
+    <div class="section-header">
+      <div class="section-title">For You</div>
+      <span class="section-badge" id="recsBadge">recommendations</span>
+      <span class="strategy-tag" id="strategyTag">loading...</span>
+    </div>
+    <div id="recsGrid" class="movie-grid">
+      <div class="loading"><div class="spinner"></div> Loading recommendations...</div>
+    </div>
+  </div>
+
+  <!-- ALL MOVIES -->
+  <div id="itemsSection">
+    <div class="section-header">
+      <div class="section-title">All Movies</div>
+      <span class="section-badge">browse</span>
+    </div>
+    <div id="itemsGrid" class="movie-grid">
+      <div class="loading"><div class="spinner"></div> Loading movies...</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- RATE MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h3>Rate This Film</h3>
+    <div class="modal-movie-title" id="modalMovieTitle">—</div>
+    <div class="stars" id="starsRow">
+      <span class="star" data-val="1" onclick="selectStar(1)">⭐</span>
+      <span class="star" data-val="2" onclick="selectStar(2)">⭐</span>
+      <span class="star" data-val="3" onclick="selectStar(3)">⭐</span>
+      <span class="star" data-val="4" onclick="selectStar(4)">⭐</span>
+      <span class="star" data-val="5" onclick="selectStar(5)">⭐</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="submitFromModal()">Submit Rating</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+// Items load hone ke baad dropdown fill karo
+async function fillItemDropdown() {
+  const res   = await fetch(`${API}/items/all`); // ← /all use karo
+  const items = await res.json();
+
+  const select = document.getElementById('itemSelect');
+  select.innerHTML = '<option value="">Movie select karo...</option>';
+
+  items.forEach(item => {
+    select.innerHTML += `<option value="${item.id}">[${item.id}] ${item.title}</option>`;
+  });
+}
+let selectedItemId = null;
+let selectedRating  = 0;
+
+// ── Poster colors per genre ──
+const genreColors = {
+  'Action':    ['#1a0a0a', '#3d1515'],
+  'Comedy':    ['#0a1a0a', '#153d15'],
+  'Drama':     ['#0a0a1a', '#15153d'],
+  'Thriller':  ['#1a0a15', '#3d1530'],
+  'Sci-Fi':    ['#0a1020', '#102040'],
+  'Horror':    ['#120008', '#300020'],
+  'Romance':   ['#1a0a10', '#3d1525'],
+  'Animation': ['#0a100a', '#203020'],
+  'Adventure': ['#0a0f15', '#152030'],
+  'Crime':     ['#100808', '#281515'],
+};
+
+const posterIcons = {
+  'Action': '💥', 'Comedy': '😄', 'Drama': '🎭',
+  'Thriller': '🔪', 'Sci-Fi': '🚀', 'Horror': '👻',
+  'Romance': '💕', 'Animation': '🎨', 'Adventure': '⚔️',
+  'Crime': '🕵️', 'Fantasy': '🔮', 'Mystery': '🔍',
+  'Documentary': '📽️', 'Musical': '🎵', 'War': '🪖',
+};
+
+function getPosterStyle(features) {
+  const genres = (features || '').split('|');
+  const g = genres[0] || 'Drama';
+  const colors = genreColors[g] || ['#0f0f15', '#1a1a26'];
+  return `background: linear-gradient(160deg, ${colors[0]} 0%, ${colors[1]} 100%)`;
+}
+
+function getPosterIcon(features) {
+  const genres = (features || '').split('|');
+  for (const g of genres) {
+    if (posterIcons[g]) return posterIcons[g];
+  }
+  return '🎬';
+}
+
+function getGenreTags(features) {
+  if (!features) return '';
+  return features.split('|').slice(0,2).map(g =>
+    `<span class="genre-tag">${g}</span>`
+  ).join('');
+}
+
+function getReasonClass(reason) {
+  if (!reason) return '';
+  if (reason.includes('hybrid'))         return 'reason-hybrid';
+  if (reason.includes('content'))        return 'reason-content';
+  if (reason.includes('collaborative'))  return 'reason-collaborative';
+  return 'reason-popular';
+}
+
+function getReasonLabel(reason) {
+  if (!reason) return '';
+  if (reason.includes('hybrid'))         return '⚡ Hybrid';
+  if (reason.includes('content'))        return '🎯 Content';
+  if (reason.includes('collaborative'))  return '👥 Collab';
+  return '🔥 Popular';
+}
+
+// ── Build a movie card ──
+function buildCard(movie, showScore = false) {
+  const icon  = getPosterIcon(movie.features || movie.genres);
+  const style = getPosterStyle(movie.features || movie.genres);
+  const id    = movie.item_id || movie.id;
+  const score = movie.score ? `<div class="movie-score">★ ${movie.score}</div>` : '';
+  const reason = movie.reason
+    ? `<span class="movie-reason ${getReasonClass(movie.reason)}">${getReasonLabel(movie.reason)}</span>`
+    : '';
+
+  return `
+    <div class="movie-card" onclick="openModal(${id}, '${(movie.title||'').replace(/'/g,"\\'")}')">
+      <div class="movie-poster">
+        <div class="movie-poster-bg" style="${style}"></div>
+        <div class="movie-poster-icon">${icon}</div>
+        <div class="movie-genre-pill">${getGenreTags(movie.features)}</div>
+      </div>
+      <div class="movie-info">
+        <div class="movie-title">${movie.title || 'Unknown'}</div>
+        <div class="movie-meta">
+          ${score}
+          ${reason}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Load recommendations ──
+async function loadRecs() {
+  const userId = document.getElementById('userId').value || 1;
+  const grid   = document.getElementById('recsGrid');
+  const tag    = document.getElementById('strategyTag');
+  const badge  = document.getElementById('recsBadge');
+
+  // Update nav
+  document.getElementById('navUserLabel').textContent = `User ${userId}`;
+  document.getElementById('avatarInitial').textContent = `U${userId}`;
+
+  grid.innerHTML = `<div class="loading"><div class="spinner"></div> Finding your picks...</div>`;
+
+  try {
+    const res  = await fetch(`${API}/recommend/${userId}`);
+    const data = await res.json();
+
+    if (data.detail) {
+      grid.innerHTML = `<div class="empty-state"><div class="big-icon">🎬</div><p>${data.detail}</p></div>`;
+      return;
+    }
+
+    const recs = data.recommendations || [];
+    tag.textContent   = data.strategy || 'hybrid';
+    badge.textContent = `${recs.length} picks`;
+
+    if (!recs.length) {
+      grid.innerHTML = `<div class="empty-state"><div class="big-icon">🤷</div><p>No recommendations yet.<br>Rate some movies first!</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = recs.map(m => buildCard(m, true)).join('');
+  } catch(e) {
+    grid.innerHTML = `<div class="empty-state"><div class="big-icon">⚠️</div><p>Server se connect nahi hua.<br>FastAPI server chalu hai?</p></div>`;
+  }
+}
+
+// ── Load all items ──
+async function loadItems() {
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = `<div class="loading"><div class="spinner"></div> Loading movies...</div>`;
+
+  try {
+    const res  = await fetch(`${API}/items`);
+    const data = await res.json();
+
+    document.getElementById('statMovies').textContent = data.length;
+
+    if (!data.length) {
+      grid.innerHTML = `<div class="empty-state"><div class="big-icon">📭</div><p>Koi movies nahi mili.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = data.map(m => buildCard(m)).join('');
+  } catch(e) {
+    grid.innerHTML = `<div class="empty-state"><div class="big-icon">⚠️</div><p>Server se connect nahi hua.</p></div>`;
+  }
+}
+
+// ── Load both ──
+function loadAll() {
+  loadRecs();
+  loadItems();
+  fillItemDropdown();
+}
+
+// ── Modal ──
+function openModal(itemId, title) {
+  selectedItemId = itemId;
+  selectedRating  = 0;
+  document.getElementById('modalMovieTitle').textContent = title;
+  document.getElementById('interactItemId').value = itemId;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+}
+
+function selectStar(val) {
+  selectedRating = val;
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('active', +s.dataset.val <= val);
+  });
+}
+
+async function submitFromModal() {
+  if (!selectedRating) { showToast('⭐ Pehle rating select karo!', 'error'); return; }
+  const userId = document.getElementById('userId').value || 1;
+  await postInteraction(userId, selectedItemId, 'rating', selectedRating);
+  closeModal();
+}
+
+// ── Submit interaction ──
+async function submitInteraction() {
+  const userId = document.getElementById('interactUserId').value;
+  const itemId = document.getElementById('interactItemId').value;
+  const action = document.getElementById('interactAction').value;
+  const rating = document.getElementById('interactRating').value;
+
+  if (!userId || !itemId) { showToast('User ID aur Movie ID zaroor chahiye!', 'error'); return; }
+  await postInteraction(userId, itemId, action, rating || null);
+}
+
+async function postInteraction(userId, itemId, action, rating) {
+  try {
+    const body = { user_id: +userId, item_id: +itemId, action };
+    if (rating) body.rating = +rating;
+
+    const res  = await fetch(`${API}/interact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      showToast(`✅ ${data.message}`, 'success');
+      setTimeout(() => loadRecs(), 800);
+    } else {
+      showToast(`❌ ${data.detail}`, 'error');
+    }
+  } catch(e) {
+    showToast('❌ Server se connect nahi hua!', 'error');
+  }
+}
+
+// ── Toast ──
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Enter key ──
+document.getElementById('userId').addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadAll();
+});
+
+// ── Init ──
+loadAll();
+</script>
+</body>
+</html>
