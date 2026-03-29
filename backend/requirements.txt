@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────
+# Core Framework
+# ─────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.29.0      # FastAPI server run karne ke liye
+
+# ─────────────────────────────────────────
+# Database
+# ─────────────────────────────────────────
+sqlalchemy==2.0.30             # ORM (models.py)
+psycopg2-binary==2.9.9         # PostgreSQL driver
+
+# ─────────────────────────────────────────
+# Data & ML (Recommendation Engine ke liye)
+# ─────────────────────────────────────────
+pandas==2.2.2                  # CSV reading, DataFrames
+numpy==1.26.4                  # Matrix operations
+scikit-learn==1.4.2            # TF-IDF, cosine similarity
+
+# ─────────────────────────────────────────
+# Validation
+# ─────────────────────────────────────────
+pydantic==2.7.1                # schemas.py ke liye
+
+# ─────────────────────────────────────────
+# Utilities
+# ─────────────────────────────────────────
+python-dotenv==1.0.1           # .env file se DATABASE_URL load karne ke liye
